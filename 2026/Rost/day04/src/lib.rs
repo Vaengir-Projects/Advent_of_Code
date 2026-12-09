@@ -3,23 +3,19 @@ use std::collections::HashSet;
 #[must_use]
 #[allow(clippy::missing_panics_doc)]
 pub fn process_part1(input: &str) -> usize {
-    let mut result: usize = 0;
-    for line in input.lines().map(str::trim) {
-        let mut given_colors: HashSet<char> = line.chars().collect();
-        given_colors.retain(|c| *c != '?');
-        if given_colors.is_empty() || given_colors.len() == 1 {
-            result += 1;
-            continue;
-        }
-        for amount in given_colors.len()..=line.len() {
-            if (0..amount).all(|offset| all_equal(line.chars().skip(offset).step_by(amount))) {
-                result += amount;
-                break;
-            }
-        }
-    }
+    input
+        .lines()
+        .map(|line| {
+            let line = line.trim();
+            let colors: HashSet<char> = line.chars().filter(|&c| c != '?').collect();
 
-    result
+            (colors.len().max(1)..line.len())
+                .find(|&amount| {
+                    (0..amount).all(|offset| all_equal(line.chars().skip(offset).step_by(amount)))
+                })
+                .unwrap_or(line.len())
+        })
+        .sum()
 }
 
 fn all_equal<I>(iter: I) -> bool
@@ -37,15 +33,12 @@ where
 #[allow(clippy::missing_panics_doc)]
 pub fn process_part2(input: &str) -> usize {
     let line: String = input.lines().map(str::trim).collect();
-    let mut given_colors: HashSet<char> = line.chars().collect();
-    given_colors.retain(|c| *c != '?');
-    for amount in given_colors.len()..=line.len() {
-        if (0..amount).all(|offset| all_equal(line.chars().skip(offset).step_by(amount))) {
-            return amount;
-        }
-    }
-
-    0
+    let colors: HashSet<char> = line.chars().filter(|&c| c != '?').collect();
+    (colors.len().max(1)..line.len())
+        .find(|&amount| {
+            (0..amount).all(|offset| all_equal(line.chars().skip(offset).step_by(amount)))
+        })
+        .unwrap_or(line.len())
 }
 
 #[cfg(test)]
