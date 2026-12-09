@@ -33,6 +33,21 @@ where
     }
 }
 
+#[must_use]
+#[allow(clippy::missing_panics_doc)]
+pub fn process_part2(input: &str) -> usize {
+    let line: String = input.lines().map(str::trim).collect();
+    let mut given_colors: HashSet<char> = line.chars().collect();
+    given_colors.retain(|c| *c != '?');
+    for amount in given_colors.len()..=line.len() {
+        if (0..amount).all(|offset| all_equal(line.chars().skip(offset).step_by(amount))) {
+            return amount;
+        }
+    }
+
+    0
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -83,6 +98,30 @@ mod tests {
                 ??bg?v??
                 ??b?????
                 ???"
+            ),
+            16
+        );
+    }
+
+    #[test]
+    fn part2_works() {
+        assert_eq!(
+            process_part2(
+                "\
+            rro??
+            ?g
+            ?g???
+            ??r?????
+            ??g?
+            ??
+            yy?v?o
+            ???v
+            b?g??
+            ?y??v?or
+            ????r?o
+            ??
+            ?????
+            ?r??v?r"
             ),
             16
         );
