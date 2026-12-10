@@ -65,6 +65,25 @@ impl Button {
     }
 }
 
+#[must_use]
+#[allow(clippy::missing_panics_doc)]
+pub fn process_part2(input: &str) -> usize {
+    let buttons: Vec<Button> = input.split_whitespace().map(Button::parse).collect();
+    let mut seen = HashSet::from([0]);
+    let mut frontier = vec![0];
+
+    while let Some(value) = frontier.pop() {
+        for button in &buttons {
+            let next = button.press(value);
+            if next < 10_000 && seen.insert(next) {
+                frontier.push(next);
+            }
+        }
+    }
+
+    seen.iter().sum()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -72,5 +91,13 @@ mod tests {
     #[test]
     fn part1_works() {
         assert_eq!(process_part1("[9] [*9] [/2] [1->9] [oct] [bksp]"), 4268);
+    }
+
+    #[test]
+    fn part2_works() {
+        assert_eq!(
+            process_part2("[9] [*9] [/2] [1->9] [oct] [bksp]"),
+            35_332_647
+        );
     }
 }
